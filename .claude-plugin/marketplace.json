@@ -1,11 +1,11 @@
 {
-  "name": "personal-marketplace",
+  "name": "newceptiondev",
   "owner": { "name": "Personal skills" },
   "plugins": [
     {
-      "name": "personal-skills",
+      "name": "skills",
       "description": "Skills maintained in this repository.",
-      "source": "./plugins/personal-skills",
+      "source": "./plugins/skills",
       "category": "Productivity",
       "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" }
     }
