@@ -6,7 +6,7 @@ root=$(pwd -P)
 destination=~/.agents/skills
 git submodule update --init --recursive
 shopt -s nullglob
-sources=("$root"/skills/*)
+sources=("$root"/skills/* "$root"/plugins/personal-skills/skills/*)
 
 for source in "${sources[@]}"; do
     target="$destination/${source##*/}"

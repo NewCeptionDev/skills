@@ -1,55 +1,66 @@
-# Personal skills for Codex and GitHub Copilot
+# Personal skills marketplace
 
-Keep one folder per personal skill under `skills/`. For third-party skills, keep the upstream repository under `upstream/` as a Git submodule and link only the skills you use into `skills/`. Git records the exact upstream commit.
+Install `personal-skills` on each device to get the skills in this repository. The bundle starts with `author-personal-skill`, which helps add workflows to this catalog.
 
-## Set up a device
+## Install on a device
 
-Requires Git, Bash and directory symlinks (macOS, Linux or WSL). After pushing this repository to your own Git remote, run these commands on each device, substituting your repository URL.
+Publish this checkout to your GitHub repository first. Replace `OWNER/REPO` with its name. The marketplace files must be on the repository's default branch for these commands.
 
-```bash
-git clone <your-repository-url> personal-skills
-cd personal-skills
-./install.sh
+**Codex**
+
+```sh
+codex plugin marketplace add OWNER/REPO
+codex plugin add personal-skills@personal-marketplace
 ```
 
-The installer initializes pinned submodules and links each selected folder into `~/.agents/skills/`. Existing skills with conflicting names cause it to stop. Keep the checkout at a stable path. Start a fresh agent session after installing. Local personal skill locations are documented by [OpenAI](https://developers.openai.com/codex/skills/) and [GitHub](https://docs.github.com/en/copilot/concepts/customizations/agent-skills).
+**GitHub Copilot CLI**
 
-## Create a personal skill
-
-For example, create `skills/release-notes/SKILL.md` with the following contents. Match the folder name to the lowercase, hyphenated skill name. Put any scripts or reference files beside the entry point.
-
-```markdown
----
-name: release-notes
-description: Draft user-facing release notes from changes between two Git refs.
----
-
-Group changes by user-visible feature or fix. Include the migration step for each breaking change.
+```sh
+copilot plugin marketplace add OWNER/REPO
+copilot plugin install personal-skills@personal-marketplace
 ```
 
-Run `./install.sh` to expose the new skill. Edits to its files are visible through the installed link.
+For local testing, use the absolute path to this checkout in place of `OWNER/REPO`. Both clients support the catalog in `.claude-plugin/marketplace.json`. [OpenAI plugin guide](https://developers.openai.com/plugins/build/plugins) · [GitHub Copilot CLI reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-plugin-reference)
 
-## Select an upstream skill
+## Add a skill
 
-Replace OWNER, REPO and SKILL with the upstream owner, repository and skill folder name. Adjust the path inside the checkout to the folder containing its SKILL.md.
+Create `plugins/personal-skills/skills/<name>/SKILL.md`. Use the bundled [authoring skill](plugins/personal-skills/skills/author-personal-skill/SKILL.md) as an example of the required name, description and instructions. This plugin automatically includes skills in its skills directory.
 
-```bash
+For a separately installable collection, add another folder under `plugins/` with its own `.claude-plugin/plugin.json` and `skills/`. Add an entry to the marketplace catalog pointing to that folder.
+
+## Bundle a skill maintained elsewhere
+
+Pin the upstream repository as a submodule. Copy the selected skill into the plugin as ordinary tracked files so clients receive the complete bundle when they install it. The following example uses Git and rsync. Substitute the upstream repository and skill paths, and retain any required license and attribution files.
+
+```sh
 git submodule add https://github.com/OWNER/REPO.git upstream/REPO
-ln -s ../upstream/REPO/skills/SKILL skills/SKILL
-./install.sh
-git add .gitmodules upstream/REPO skills/SKILL
+rsync -a upstream/REPO/skills/SKILL/ plugins/personal-skills/skills/SKILL/
+git add .gitmodules upstream/REPO plugins/personal-skills
 ```
 
-Reuse the same submodule for additional skills from that repository. Commit your selection on a working branch and push it to your remote.
+To update, run the following from a clean working tree. Use a dedicated destination directory for each imported skill. The preview shows any files removed upstream.
 
-## Update and sync
-
-To adopt a new upstream revision, run the following on one device. Review the changes before committing the updated pin.
-
-```bash
+```sh
+git submodule update --init upstream/REPO
 git submodule update --remote upstream/REPO
 git diff --submodule=log
-git add upstream/REPO
+rsync -ani --delete upstream/REPO/skills/SKILL/ plugins/personal-skills/skills/SKILL/
 ```
 
-After committing and pushing your changes, run `git pull --ff-only && ./install.sh` on other devices tracking that branch. If you remove a selection, manually unlink its entry in `~/.agents/skills/` on each device.
+After reviewing the preview, repeat the rsync command with `-ai` in place of `-ani` to apply it. Review license changes too. Commit the updated submodule pin and bundled files together.
+
+## Release and update
+
+Bump the version in the changed plugin's manifest, then commit and publish the release to the marketplace branch. On each device, refresh the catalog and update the installed bundle.
+
+```sh
+codex plugin marketplace upgrade personal-marketplace
+codex plugin add personal-skills@personal-marketplace
+```
+
+```sh
+copilot plugin marketplace update personal-marketplace
+copilot plugin update personal-skills@personal-marketplace
+```
+
+For live editing on macOS, Linux or WSL, `./install.sh` remains an optional shortcut that links personal skills from this checkout into `~/.agents/skills/`. Use one installation method per skill to avoid duplicate discovery.
