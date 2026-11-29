@@ -1,6 +1,6 @@
 # newceptiondev skills marketplace
 
-Install `skills` on each device to get the skills in this repository. The bundle starts with `author-personal-skill`, which helps add workflows to this catalog.
+Install `skills` on each device to get the skills in this repository.
 
 ## Install on a device
 
@@ -24,7 +24,7 @@ For local testing, use the absolute path to this checkout in place of `OWNER/REP
 
 ## Add a skill
 
-Create `plugins/skills/skills/<name>/SKILL.md`. Use the bundled [authoring skill](plugins/skills/skills/author-personal-skill/SKILL.md) as an example of the required name, description and instructions. This plugin automatically includes skills in its skills directory.
+Create `plugins/skills/skills/<name>/SKILL.md`. For guidance on writing the description and instructions, see [writing-for-agents](plugins/skills/skills/writing-for-agents/SKILL.md). This plugin automatically includes skills in its skills directory.
 
 For a separately installable collection, add another folder under `plugins/` with its own `.claude-plugin/plugin.json` and `skills/`. Add an entry to the marketplace catalog pointing to that folder.
 
