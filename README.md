@@ -43,7 +43,7 @@ Add a mapping to `skills.config.json`. For example, to track a skill directory:
 
 Use a GitHub tree URL for a directory, a blob URL for a file, or a direct HTTPS file URL. A GitHub branch follows upstream changes on refresh. A full commit SHA pins an import. Give each source its own target. A directory refresh replaces its contents, including removal of files deleted upstream. Keep local additions outside that target and retain any required licenses.
 
-Run from the checkout with Python 3 and Git. The source list starts empty.
+Run from the checkout with Python 3 and Git.
 
 ```sh
 python3 scripts/fetch-skills.py --dry-run
